@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>Complaint #{{ record.id }}</h2>
+  <table>
+    <tbody>
+      <tr><th>Subject</th><td>{{ record.subject }}</td></tr>
+      <tr><th>From</th><td>{{ record.name }}</td></tr>
+      <tr><th>Contact</th><td>{{ record.contact }}</td></tr>
+      <tr><th>Category</th><td>{{ record.category }}</td></tr>
+      <tr><th>Description</th><td>{{ record.description }}</td></tr>
+      <tr><th>Assignee</th><td>{{ record.assignee }}</td></tr>
+      <tr><th>Submitted</th><td>{{ record.submitted }}</td></tr>
+      <tr><th>Resolved on</th><td>{{ record.resolved_on }}</td></tr>
+      <tr><th>Status</th><td><span class="badge {{ record.status_badge }}">{{ record.status }}</span></td></tr>
+{% if record.priority is defined %}
+      <tr><th>Priority</th><td><span class="badge {{ record.priority_badge }}">{{ record.priority }}</span></td></tr>
+{% endif %}
+    </tbody>
+  </table>
+  <p><a class="btn secondary" href="{{ url_for('index') }}">Back to list</a></p>
+</div>
+
+<div class="card">
+  <h2>Change status</h2>
+  <div class="btn-row">
+    {% for next_status in allowed %}
+    <form class="inline" method="post" action="{{ url_for('detail_status', record_id=record.id) }}">
+      <input type="hidden" name="status" value="{{ next_status }}">
+      <button class="btn small" type="submit">Mark {{ next_status }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% if not allowed %}
+  <p class="empty">No further status changes are available from here.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Assign</h2>
+  <form method="post" action="{{ url_for('detail_assign', record_id=record.id) }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="assignee">Assign to</label>
+        <input type="text" id="assignee" name="assignee" placeholder="Staff member name" value="{{ record.assignee }}" required>
+      </div>
+    </div>
+    <button class="btn" type="submit">Assign</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Comments</h2>
+  {% if record.comments %}
+  {% for comment in record.comments %}
+  <p><strong>{{ comment.author }}</strong> <span class="help">{{ comment.date }}</span><br>{{ comment.text }}</p>
+  {% endfor %}
+  {% else %}
+  <p class="empty">No comments yet.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('detail_comment', record_id=record.id) }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="author">Your name</label>
+        <input type="text" id="author" name="author" required>
+      </div>
+      <div class="field">
+        <label for="text">Comment</label>
+        <input type="text" id="text" name="text" required>
+      </div>
+    </div>
+    <button class="btn" type="submit">Add comment</button>
+  </form>
+</div>
+{% endblock %}

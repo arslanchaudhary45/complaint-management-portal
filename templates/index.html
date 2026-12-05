@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Total</div><div class="value">{{ stats["total"] }}</div></div>
+  <div class="stat"><div class="label">Open</div><div class="value red">{{ stats["open"] }}</div></div>
+  <div class="stat"><div class="label">In progress</div><div class="value amber">{{ stats["in-progress"] }}</div></div>
+  <div class="stat"><div class="label">Resolved</div><div class="value green">{{ stats["resolved"] }}</div></div>
+  <div class="stat"><div class="label">Closed</div><div class="value">{{ stats["closed"] }}</div></div>
+  <div class="stat"><div class="label">Unresolved</div><div class="value red">{{ stats["unresolved"] }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Submit a complaint</h2>
+  <form method="post" action="{{ url_for('complaint_submit') }}">
+    <div class="form-row">
+      <div class="field"><label for="name">Your name</label><input type="text" id="name" name="name" required></div>
+      <div class="field"><label for="contact">Email or phone</label><input type="text" id="contact" name="contact" required></div>
+      <div class="field"><label for="category">Category</label><select id="category" name="category"><option value="billing">billing</option><option value="service">service</option><option value="product">product</option><option value="delivery">delivery</option><option value="other">other</option></select></div>
+      <div class="field"><label for="subject">Subject</label><input type="text" id="subject" name="subject" required></div>
+      <div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="3" required></textarea></div>
+      <div class="field"><label for="priority">Priority</label><select id="priority" name="priority"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option><option value="urgent">urgent</option></select></div>
+    </div>
+    <button class="btn" type="submit">Submit complaint</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Complaints</h2>
+  <div class="btn-row" style="margin-bottom: 12px;">
+    <a class="btn {{ '' if status is none else 'secondary' }}" href="{{ url_for('index') }}">All</a>
+    <a class="btn {{ '' if status == 'open' else 'secondary' }}" href="{{ url_for('index', status='open') }}">open</a>
+    <a class="btn {{ '' if status == 'in-progress' else 'secondary' }}" href="{{ url_for('index', status='in-progress') }}">in-progress</a>
+    <a class="btn {{ '' if status == 'resolved' else 'secondary' }}" href="{{ url_for('index', status='resolved') }}">resolved</a>
+    <a class="btn {{ '' if status == 'closed' else 'secondary' }}" href="{{ url_for('index', status='closed') }}">closed</a>
+  </div>
+  {% if complaints %}
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Subject</th><th>From</th><th>Category</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Submitted</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for row in complaints %}
+      <tr><td class="num">{{ row.id }}</td><td>{{ row.subject }}</td><td>{{ row.name }}</td><td>{{ row.category }}</td><td><span class="badge {{ row.priority_badge }}">{{ row.priority }}</span></td><td><span class="badge {{ row.status_badge }}">{{ row.status }}</span></td><td>{{ row.assignee }}</td><td>{{ row.submitted }}</td><td><div class="btn-row"><a class="btn small" href="{{ url_for('detail', record_id=row.id) }}">View</a></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No complaints yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}
